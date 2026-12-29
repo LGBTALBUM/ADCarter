@@ -2,6 +2,7 @@ import {useMemo,useState,useEffect} from 'react';
 import data from './data.json';
 import {AD,CC54,CC27,adDate,formatCC,ccDate,today,range} from './calendar.js';
 import './App.css';
+import './cute-light.css';
 
 const labels={A:'西元年',B:'月',C:'日',E:'CC 年',F:'月',G:'日（54 日制）',H:'日（27 日制）',I:'Day A / B'};
 const parts={A:'Day A',B:'Day B','/':'特殊日 /'};
@@ -31,9 +32,9 @@ function App(){
   function setToday(){setDirection('ad');setValues(pick(data.find(r=>adDate(r)===today()),AD));setCopied(false);}
   async function copy(){try{await navigator.clipboard.writeText(location.origin+apiPath);setCopied(true)}catch{setCopied(false)}}
   return <>
-    <header className="wrap header"><a className="brand" href="/" aria-label="ADCarter 首頁">AC</a><nav aria-label="主要導覽"><a href="https://msarina.moe/">Misaka Sarina</a><a href="#api">API</a><a href="/legacy/">Legacy</a><label className="theme"><span>THEME</span><select aria-label="顯示主題" value={theme} onChange={e=>setTheme(e.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label></nav></header>
+    <header className="wrap header"><a className="brand" href="/" aria-label="ADCarter 首頁">AC</a><nav aria-label="主要導覽"><a href="https://msarina.moe/">Misaka Sarina</a><a href="#api">API</a><a href="/legacy/">Legacy</a><label className="theme"><span>THEME</span><select aria-label="顯示主題" value={theme} onChange={e=>setTheme(e.target.value)}><option value="dark">Dark</option><option value="light">Light · Cute</option></select></label></nav></header>
     <main className="wrap">
-      <section className="hero"><div><p className="eyebrow">TIME / MEMORY / ARCHIVE</p><h1>ADCarter<span>.</span></h1><p className="lead">在兩種時間之間，找到同一天。</p><p className="muted">西元曆法與 Carter 曆法的雙向日期轉換。以原始曆法資料表為準，探索時間的另一種寫法。</p><div className="metadata"><span>AD ↔ CC</span><span>{data.length.toLocaleString('zh-TW')} DAYS</span><span>1952 — 2098</span></div></div><div className="orb" aria-hidden="true"><div className="ring"><span>AD</span><span>CC</span><i></i><b>↔</b></div><small>CALENDAR / 01</small></div></section>
+      <section className="hero"><div><p className="eyebrow">TIME / MEMORY / ARCHIVE</p><h1>ADCarter<span>.</span></h1><p className="lead">在兩種時間之間，找到同一天。</p><p className="muted">西元曆法與 Carter 曆法的雙向日期轉換。以原始曆法資料表為準，探索時間的另一種寫法。</p><div className="metadata"><span>AD ↔ CC</span><span>{data.length.toLocaleString('zh-TW')} DAYS</span><span>1952 — 2098</span></div></div><div className="orb" aria-hidden="true">{theme === 'light' ? <img className="cute-mascot" src="/cute-mascot.jpg" width="1024" height="1024" alt="" /> : <div className="ring"><span>AD</span><span>CC</span><i></i><b>↔</b></div>}<small>CALENDAR / 01</small></div></section>
       <section className="card converter" aria-labelledby="converter-title"><div className="sectionhead"><div><p className="eyebrow">01 / CONVERTER</p><h2 id="converter-title">日期轉換</h2></div><div className="actions"><button className="primary" onClick={setToday}>今天 · UTC+8</button><button onClick={()=>{setValues({});setCopied(false)}}>清空</button></div></div>
         <div className="segments" role="group" aria-label="轉換方向"><button aria-pressed={direction==='ad'} onClick={()=>switchDirection('ad')}>西元 → CC</button><button aria-pressed={direction==='cc'} onClick={()=>switchDirection('cc')}>CC → 西元</button></div>
         {direction==='cc'&&<div className="segments small" role="group" aria-label="CC 日期制式"><button aria-pressed={system==='54'} onClick={()=>switchSystem('54')}>54 日制</button><button aria-pressed={system==='27'} onClick={()=>switchSystem('27')}>27 日制</button></div>}

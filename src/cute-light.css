@@ -1,0 +1,153 @@
+/* Cute is the light theme, not a third setting.
+   Palette and card treatment adapted from the supplied CSS; all rules scoped. */
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #fff8fc;
+  --panel: rgba(255,255,255,.90);
+  --strong: #fffafb;
+  --line: #f1cada;
+  --text: #5f4b62;
+  --muted: #765e74;
+  --accent: #7d5570;
+  --blue: #83516f;
+  --warm: #ad527f;
+  --shadow: 0 14px 36px rgba(240,178,208,.23);
+}
+:root[data-theme=light] body {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255,207,229,.72) 0, transparent 29%),
+    radial-gradient(circle at 88% 16%, rgba(213,228,255,.68) 0, transparent 32%),
+    radial-gradient(circle at 12% 92%, rgba(255,241,198,.72) 0, transparent 31%),
+    linear-gradient(180deg,#fff8fc 0%,#fffdf7 100%);
+}
+:root[data-theme=light] body::before { opacity: 0 }
+:root[data-theme=light] .brand {
+  border-radius: 15px;
+  background: #fff7fb;
+  border-color: #f3cada;
+  box-shadow: 0 4px 12px rgba(232,152,191,.20);
+  font-size: 0;
+}
+:root[data-theme=light] .brand::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 36px;
+  background: url('/adcarter.svg') center / contain no-repeat;
+}
+:root[data-theme=light] nav a,
+:root[data-theme=light] .pill,
+:root[data-theme=light] .theme,
+:root[data-theme=light] button {
+  color: #7b5d75;
+  background: #fff7fb;
+  border-color: #f3cada;
+  box-shadow: 0 3px 9px rgba(234,168,201,.12);
+}
+:root[data-theme=light] .theme select {background:#fffdfd}
+:root[data-theme=light] .hero {
+  margin: 12px 0 24px;
+  padding: clamp(24px,4vw,46px);
+  border-radius: 28px;
+  background: linear-gradient(140deg,rgba(255,255,255,.89),rgba(255,247,251,.84));
+  border: 1px solid #f5d4e3;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+:root[data-theme=light] .hero h1 {
+  font-size: clamp(3rem,7.2vw,6.2rem);
+  color: #7d5570;
+  letter-spacing: -.065em;
+}
+:root[data-theme=light] .lead {color:#7d5570}
+:root[data-theme=light] .hero h1 span {color:#e68bb7}
+:root[data-theme=light] .metadata span {
+  border: 1px solid #f4d1e2;
+  border-radius: 999px;
+  padding: 7px 11px;
+  color: #79556e;
+  background: #fff1f7;
+}
+:root[data-theme=light] .ring {
+  border: 1px solid #f3cada;
+  background: radial-gradient(circle at 35% 25%,#fff 0%,#ffe6f1 43%,#f8dfeb 100%);
+  box-shadow: 0 14px 32px rgba(240,178,208,.26),inset 0 0 28px rgba(255,255,255,.72);
+}
+:root[data-theme=light] .ring::before,
+:root[data-theme=light] .ring::after {border-color:#e8accb}
+:root[data-theme=light] .ring i {background:#e68bb7;box-shadow:0 0 12px #f8a8cb}
+:root[data-theme=light] .card {
+  background: rgba(255,255,255,.92);
+  border: 1px solid #f5d4e3;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+:root[data-theme=light] .primary,
+:root[data-theme=light] button[aria-pressed=true] {
+  color: #653b55;
+  background: linear-gradient(135deg,#ffe4ef,#f8a8cb);
+  border: 1px solid #eda8c9;
+  box-shadow: 0 4px 12px rgba(232,152,191,.26);
+}
+:root[data-theme=light] .segments {
+  border: 1px solid #f5d4e3;
+  background: #fffafc;
+  border-radius: 20px;
+}
+:root[data-theme=light] .segments button {border-radius:16px}
+:root[data-theme=light] .field span {color:#79556e}
+:root[data-theme=light] .field select {
+  border: 1.5px solid #f3cada;
+  border-radius: 18px;
+  background: #fffdfd;
+  color: #5e4c62;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+}
+:root[data-theme=light] .field select:focus {
+  outline: none;
+  border-color:#eda8c9;
+  box-shadow:0 0 0 4px rgba(245,179,212,.28);
+}
+:root[data-theme=light] .result {
+  background: linear-gradient(135deg,#fff5f9,#fffafb);
+  border:1px solid #f4d1e2;
+  border-radius:22px;
+}
+:root[data-theme=light] .result strong {color:#7d5870}
+:root[data-theme=light] .code {
+  background:#fff5fa;
+  border-color:#f4d1e2;
+  border-radius:18px;
+}
+:root[data-theme=light] .code code,
+:root[data-theme=light] .examples a,
+:root[data-theme=light] .code a {color:#83516f}
+:root[data-theme=light] button:hover,
+:root[data-theme=light] nav a:hover,
+:root[data-theme=light] .pill:hover {border-color:#eda8c9;background:#fff0f7;color:#653b55}
+:root[data-theme=light] .primary:hover,
+:root[data-theme=light] button[aria-pressed=true]:hover {background:linear-gradient(135deg,#ffdbec,#f49ec5)}
+:root[data-theme=light] button:focus-visible,
+:root[data-theme=light] a:focus-visible,
+:root[data-theme=light] .theme select:focus-visible {outline-color:#b85e91}
+@media(max-width:650px){
+  :root[data-theme=light] .hero{margin-top:6px;padding:24px 20px;border-radius:22px}
+  :root[data-theme=light] .card{border-radius:22px}
+  :root[data-theme=light] .hero h1{font-size:clamp(2.65rem,11vw,4rem)}
+}
+
+:root[data-theme=light] .cute-mascot {
+  display:block;
+  width:clamp(140px,22vw,260px);
+  max-width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:1px solid #eda8c9;
+  border-radius:28px;
+  box-shadow:0 14px 32px rgba(240,178,208,.30);
+}
+@media(max-width:650px){
+  :root[data-theme=light] .orb{display:grid;gap:8px}
+  :root[data-theme=light] .cute-mascot{width:clamp(112px,40vw,180px);border-radius:22px}
+}
