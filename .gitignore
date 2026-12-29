@@ -1,0 +1,5 @@
+# Generated calendar indexes, output and local tooling
+/node_modules/
+/dist/
+/public/_calendar/
+/.wrangler/

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-
-// https://vite.dev/config/
+import { fileURLToPath } from 'node:url'
 export default defineConfig({
-  plugins: [react()],
+  plugins:[react()],
+  build:{rollupOptions:{input:{main:fileURLToPath(new URL('./index.html',import.meta.url)),legacy:fileURLToPath(new URL('./legacy/index.html',import.meta.url))}}}
 })

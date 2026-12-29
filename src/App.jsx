@@ -1,204 +1,49 @@
-import { useMemo, useState } from "react";
-import data from "./data.json";
+import {useMemo,useState,useEffect} from 'react';
+import data from './data.json';
+import {AD,CC54,CC27,adDate,formatCC,ccDate,today,range} from './calendar.js';
+import './App.css';
 
-const COLS_TOP = ["A", "B", "C"];
-const COLS_MID = ["D"];
-const COLS_BOTTOM = ["E", "F", "G", "H", "I"];
-const ALL = ["A","B","C","D","E","F","G","H","I"];
-const LABELS = {
-  A: "西元年",
-  B: "西元月",
-  C: "西元日",
-  D: "星期",
-  E: "Carter年份",
-  F: "Carter月份",
-  G: "Carter日期(54日制)",
-  H: "Carter日期(27日制)",
-  I: "DayA/DayB(27日制)",
-};
-const MODE_TEXT = { top: "西元曆法轉Carter曆法", bottom: "Carter曆法轉西元曆法", none: "未選" };
-const collator = new Intl.Collator("zh-Hant", {
-  numeric: true,      // ✅ 數字按數值比
-  sensitivity: "base" // ✅ 不區分大小寫/重音
-});
-
-function uniq(arr) {
-  return Array.from(
-    new Set(arr.map(x => String(x).trim()).filter(x => x !== ""))
-  ).sort(collator.compare);
+const labels={A:'西元年',B:'月',C:'日',E:'CC 年',F:'月',G:'日（54 日制）',H:'日（27 日制）',I:'Day A / B'};
+const parts={A:'Day A',B:'Day B','/':'特殊日 /'};
+const days=['','星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
+const collator=new Intl.Collator('zh-Hant',{numeric:true});
+const cmp=(a,b)=>a!==''&&b!==''&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))?Number(a)-Number(b):collator.compare(a,b);
+const selectValues=(rows,k)=>[...new Set(rows.map(r=>r[k]))].sort(cmp);
+const pick=(row,cols)=>Object.fromEntries(cols.map(k=>[k,row?.[k]||'']));
+function Field({col,value,choices,onChange}){
+  return <label className="field"><span>{labels[col]}</span><select value={value||''} onChange={e=>onChange(col,e.target.value)}><option value="">請選擇</option>{choices.map(v=><option key={v} value={v}>{col==='I'?parts[v]:v}</option>)}</select></label>
 }
-
-function getMode(values) {
-  const topHas = COLS_TOP.some((k) => values[k]);
-  const botHas = COLS_BOTTOM.some((k) => values[k]);
-  if (topHas && !botHas) return "top";
-  if (!topHas && botHas) return "bottom";
-  return "none"; // 兩邊都空 or 兩邊都有（正常情況下會被禁用避免）
+function App(){
+  const [direction,setDirection]=useState('ad');
+  const [system,setSystem]=useState('54');
+  const [values,setValues]=useState(()=>pick(data.find(r=>adDate(r)===today()),AD));
+  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('adcarter-theme')||'dark'}catch{return 'dark'}});
+  const [copied,setCopied]=useState(false);
+  const cols=direction==='ad'?AD:system==='54'?CC54:CC27;
+  const options=useMemo(()=>Object.fromEntries(cols.map((k,i)=>[k,selectValues(data.filter(r=>cols.slice(0,i).every(c=>!values[c]||r[c]===values[c])),k)])),[cols,values]);
+  const matches=useMemo(()=>data.filter(r=>cols.every(k=>!values[k]||r[k]===values[k])),[cols,values]);
+  const row=matches.length===1?matches[0]:null;
+  const apiPath=row?(direction==='ad'?'/api/v1/ad?date='+adDate(row):'/api/v1/cc?date='+ccDate(row,system)+'&system='+system+(system==='27'?'&part='+encodeURIComponent(row.I):'')):'/api/v1/today';
+  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('adcarter-theme',theme)}catch{/* unavailable */}},[theme]);
+  function change(col,v){setCopied(false);setValues(prev=>{const next={...prev,[col]:v};for(const k of cols.slice(cols.indexOf(col)+1))next[k]='';return next;});}
+  function switchDirection(next){if(next===direction)return;setDirection(next);setValues(pick(row,next==='ad'?AD:system==='54'?CC54:CC27));setCopied(false);}
+  function switchSystem(next){if(next===system)return;setSystem(next);if(direction==='cc')setValues(row?pick(row,next==='54'?CC54:CC27):{});setCopied(false);}
+  function setToday(){setDirection('ad');setValues(pick(data.find(r=>adDate(r)===today()),AD));setCopied(false);}
+  async function copy(){try{await navigator.clipboard.writeText(location.origin+apiPath);setCopied(true)}catch{setCopied(false)}}
+  return <>
+    <header className="wrap header"><a className="brand" href="/" aria-label="ADCarter 首頁">AC</a><nav aria-label="主要導覽"><a href="https://msarina.moe/">Misaka Sarina</a><a href="#api">API</a><a href="/legacy/">Legacy</a><label className="theme"><span>THEME</span><select aria-label="顯示主題" value={theme} onChange={e=>setTheme(e.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label></nav></header>
+    <main className="wrap">
+      <section className="hero"><div><p className="eyebrow">TIME / MEMORY / ARCHIVE</p><h1>ADCarter<span>.</span></h1><p className="lead">在兩種時間之間，找到同一天。</p><p className="muted">西元曆法與 Carter 曆法的雙向日期轉換。以原始曆法資料表為準，探索時間的另一種寫法。</p><div className="metadata"><span>AD ↔ CC</span><span>{data.length.toLocaleString('zh-TW')} DAYS</span><span>1952 — 2098</span></div></div><div className="orb" aria-hidden="true"><div className="ring"><span>AD</span><span>CC</span><i></i><b>↔</b></div><small>CALENDAR / 01</small></div></section>
+      <section className="card converter" aria-labelledby="converter-title"><div className="sectionhead"><div><p className="eyebrow">01 / CONVERTER</p><h2 id="converter-title">日期轉換</h2></div><div className="actions"><button className="primary" onClick={setToday}>今天 · UTC+8</button><button onClick={()=>{setValues({});setCopied(false)}}>清空</button></div></div>
+        <div className="segments" role="group" aria-label="轉換方向"><button aria-pressed={direction==='ad'} onClick={()=>switchDirection('ad')}>西元 → CC</button><button aria-pressed={direction==='cc'} onClick={()=>switchDirection('cc')}>CC → 西元</button></div>
+        {direction==='cc'&&<div className="segments small" role="group" aria-label="CC 日期制式"><button aria-pressed={system==='54'} onClick={()=>switchSystem('54')}>54 日制</button><button aria-pressed={system==='27'} onClick={()=>switchSystem('27')}>27 日制</button></div>}
+        <div className="fields">{cols.map(k=><Field key={k} col={k} value={values[k]} choices={options[k]} onChange={change}/>)}</div>
+        <div className="status" aria-live="polite">{matches.length===1?'已找到唯一對應日期':matches.length.toLocaleString('zh-TW')+' 筆符合資料，請繼續選擇日期'}</div>
+        <div className="result" aria-live="polite"><article><p className="eyebrow">GREGORIAN / AD</p><strong>{row?adDate(row):'—'}</strong><p>{row?days[Number(row.D)]:'西元曆法'}</p></article><div className="arrow" aria-hidden="true">↔</div><article><p className="eyebrow">CARTER / CC</p><strong>{row?formatCC(row):'—'}</strong><p>{row?formatCC(row,'27'):'54 日制 / 27 日制'}</p></article></div>
+        <p className="range">資料範圍：AD {range.ad.from} ～ {range.ad.to} · CC {range.cc.from} ～ {range.cc.to}（54 日制）</p>
+      </section>
+      <section className="card api" id="api"><div className="sectionhead"><div><p className="eyebrow">02 / OPEN INTERFACE</p><h2>Calendar API</h2></div><a className="pill" href="/api/v1">API 索引 ↗</a></div><p className="muted">以 JSON 查詢任意支援日期，或指定時區取得今日的雙向日期。無需 API Key。</p><div className="code"><code>GET {apiPath}</code><button onClick={copy}>{copied?'已複製':'複製網址'}</button><a href={apiPath} target="_blank" rel="noreferrer">開啟 ↗</a></div><div className="examples"><a href="/api/v1/today">今日 / today ↗</a><a href="/api/v1/ad?date=2026-12-29">AD → CC ↗</a><a href="/api/v1/cc?date=10-09-52&system=54">CC → AD ↗</a></div></section>
+    </main><footer className="wrap footer"><span>ADCARTER @ SIACONE ART · TIME / MEMORY / ARCHIVE</span><div><a href="https://github.com/LGBTALBUM/ADCarter">GitHub</a> · <a href="/legacy/">舊版工具</a></div></footer>
+  </>
 }
-
-function filterRows(rows, values, activeCols) {
-  const filled = activeCols.filter((k) => values[k]);
-  if (filled.length === 0) return rows;
-  return rows.filter((r) => filled.every((k) => r[k] === values[k]));
-}
-
-function App() {
-  const [values, setValues] = useState(() =>
-    Object.fromEntries(ALL.map((k) => [k, ""]))
-  );
-
-  const mode = getMode(values);
-  const activeCols = mode === "top" ? COLS_TOP : mode === "bottom" ? COLS_BOTTOM : [...COLS_TOP, ...COLS_BOTTOM];
-
-  // 目前依「正在操作的那一排」過濾出的候選列
-  const candidates = useMemo(() => {
-    const rows = data;
-    if (mode === "top") return filterRows(rows, values, COLS_TOP);
-    if (mode === "bottom") return filterRows(rows, values, COLS_BOTTOM);
-    // none：尚未決定操作哪排，就用所有條件（若使用者亂填兩邊也能收斂）
-    const filled = [...COLS_TOP, ...COLS_BOTTOM].filter((k) => values[k]);
-    return rows.filter((r) => filled.every((k) => r[k] === values[k]));
-  }, [values, mode]);
-
-  // 用候選列來動態產生選項（做成「越選越收斂」）
-  const options = useMemo(() => {
-    const base = candidates.length ? candidates : data;
-    const o = {};
-    for (const k of ALL) o[k] = uniq(base.map((r) => r[k]));
-    return o;
-  }, [candidates]);
-
-  function hardFillRow(row) {
-    setValues((prev) => {
-      const next = { ...prev };
-      for (const k of ALL) next[k] = row[k] ?? "";
-      return next;
-    });
-  }
-
-  function clearAll() {
-    setValues(Object.fromEntries(ALL.map((k) => [k, ""])));
-  }
-
-  function onChange(col, v) {
-    setValues((prev) => {
-      const next = { ...prev, [col]: v };
-
-      // 一旦使用者開始操作 top/bottom，鎖定另一排（用 disabled 做），但這裡也防呆：
-      const m = getMode(next);
-      if (m === "top") {
-        for (const k of COLS_BOTTOM) {
-          // 若真的混到值，清掉
-          if (next[k]) next[k] = "";
-        }
-      } else if (m === "bottom") {
-        for (const k of COLS_TOP) {
-          if (next[k]) next[k] = "";
-        }
-      }
-
-      // 依 active 排過濾
-      const cand =
-        m === "top"
-          ? filterRows(data, next, COLS_TOP)
-          : m === "bottom"
-          ? filterRows(data, next, COLS_BOTTOM)
-          : filterRows(data, next, [...COLS_TOP, ...COLS_BOTTOM]);
-
-      if (cand.length === 1) {
-        const row = cand[0];
-      
-        if (m === "top") {
-          // 你正在操作第一排：不要動 A/B/C（避免把 B/C 鎖死）
-          for (const k of ["D", "E", "F", "G", "H", "I"]) next[k] = row[k] ?? "";
-        } else if (m === "bottom") {
-          // 你正在操作第三排：不要動 E/F/G/H/I
-          for (const k of ["A", "B", "C", "D"]) next[k] = row[k] ?? "";
-        }
-      }
-
-      return next;
-    });
-  }
-
-  const lockTop = mode === "bottom";
-  const lockBottom = mode === "top";
-
-  const box = {
-    border: "1px solid #ddd",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-  };
-
-  const grid3 = { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 };
-  const grid1 = { display: "grid", gridTemplateColumns: "1fr", gap: 12 };
-  const grid5 = { display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 };
-
-  function Select({ col, disabled }) {
-    return (
-      <label style={{ display: "block" }}>
-        <div style={{ fontSize: 12, marginBottom: 6 }}>{LABELS[col] ?? col}</div>
-        <select
-          value={values[col]}
-          disabled={disabled}
-          onChange={(e) => onChange(col, e.target.value)}
-          style={{ width: "100%", padding: "10px 8px", borderRadius: 10, border: "1px solid #ccc" }}
-        >
-          <option value="">（未選）</option>
-          {options[col].map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  }
-
-  return (
-    <div style={{ maxWidth: 1100, margin: "24px auto", padding: "0 12px", fontFamily: "ui-sans-serif, system-ui" }}>
-      <h2 style={{ marginBottom: 8 }}>西元日曆 Carter日曆 轉換工具</h2>
-      <div style={{ color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
-        當前可查詢：西元 1952年 1月 1日 至 2098年 12月 31日；Carter -47年 8月 5日 DayA 至 64年 9月 27日 DayB
-      </div>
-      <div style={{ color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
-        目前模式：<b>{MODE_TEXT[mode] ?? mode}</b>　|　可查閱筆數：<b>{candidates.length}</b>
-        <button onClick={clearAll} style={{ marginLeft: 12, padding: "6px 10px", borderRadius: 10, border: "1px solid #ccc", background: "white", cursor: "pointer" }}>
-          清空
-        </button>
-      </div>
-
-      <div style={box}>
-        <div style={{ marginBottom: 8, fontWeight: 600 }}>西元曆 年月日</div>
-        <div style={grid3}>
-          <Select col="A" disabled={lockTop} />
-          <Select col="B" disabled={lockTop} />
-          <Select col="C" disabled={lockTop} />
-        </div>
-        {lockTop && <div style={{ marginTop: 8, color: "#a33", fontSize: 12 }}>當前模式：Carter轉西元曆法</div>}
-      </div>
-
-      <div style={box}>
-        <div style={{ marginBottom: 8, fontWeight: 600 }}>星期</div>
-        <div style={grid1}>
-          <Select col="D" disabled={true} />
-        </div>
-      </div>
-
-      <div style={box}>
-        <div style={{ marginBottom: 8, fontWeight: 600 }}>Carter曆 年月日（54日制/27日制）</div>
-        <div style={grid5}>
-          <Select col="E" disabled={lockBottom} />
-          <Select col="F" disabled={lockBottom} />
-          <Select col="G" disabled={lockBottom} />
-          <Select col="H" disabled={lockBottom} />
-          <Select col="I" disabled={lockBottom} />
-        </div>
-        {lockBottom && <div style={{ marginTop: 8, color: "#a33", fontSize: 12 }}>當前模式：西元轉Carter曆法</div>}
-      </div>
-    </div>
-  );
-}
-
 export default App;

@@ -1,0 +1,5 @@
+import {StrictMode} from 'react'
+import {createRoot} from 'react-dom/client'
+import './legacy.css'
+import App from './LegacyApp.jsx'
+createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>)
