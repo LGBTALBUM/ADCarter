@@ -160,7 +160,7 @@ function App() {
     <div style={{ maxWidth: 1100, margin: "24px auto", padding: "0 12px", fontFamily: "ui-sans-serif, system-ui" }}>
       <h2 style={{ marginBottom: 8 }}>西元日曆 Carter日曆 轉換工具</h2>
       <div style={{ color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
-        當前可查詢：西元 1952年 1月 1日 至 2070年 12月 31日；Carter -47年 8月 5日 DayA 至 43年 9月 27日 DayB
+        當前可查詢：西元 1952年 1月 1日 至 2098年 12月 31日；Carter -47年 8月 5日 DayA 至 64年 9月 27日 DayB
       </div>
       <div style={{ color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
         目前模式：<b>{MODE_TEXT[mode] ?? mode}</b>　|　可查閱筆數：<b>{candidates.length}</b>
