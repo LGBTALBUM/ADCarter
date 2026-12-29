@@ -135,3 +135,19 @@
   :root[data-theme=light] .card{border-radius:22px}
   :root[data-theme=light] .hero h1{font-size:clamp(2.65rem,11vw,4rem)}
 }
+
+:root[data-theme=light] .cute-mascot {
+  display:block;
+  width:clamp(140px,22vw,260px);
+  max-width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:1px solid #eda8c9;
+  border-radius:28px;
+  box-shadow:0 14px 32px rgba(240,178,208,.30);
+}
+@media(max-width:650px){
+  :root[data-theme=light] .orb{display:grid;gap:8px}
+  :root[data-theme=light] .cute-mascot{width:clamp(112px,40vw,180px);border-radius:22px}
+}
